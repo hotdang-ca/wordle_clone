@@ -297,9 +297,15 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen> {
               icon: const Icon(Icons.copy),
               onPressed: () {
                 if (gameSession.joinCode != null) {
-                  Clipboard.setData(ClipboardData(text: gameSession.joinCode!));
+                  // Construct full URL
+                  final String deepLink = Uri.base.replace(
+                    queryParameters: {'code': gameSession.joinCode},
+                  ).toString();
+
+                  Clipboard.setData(ClipboardData(text: deepLink));
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Join code copied!')),
+                    const SnackBar(
+                        content: Text('Game link copied to clipboard!')),
                   );
                 }
               },

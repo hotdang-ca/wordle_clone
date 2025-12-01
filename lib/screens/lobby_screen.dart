@@ -9,7 +9,12 @@ import 'package:url_launcher/url_launcher.dart';
 
 /// Lobby screen for turn-based multiplayer games
 class LobbyScreen extends StatefulWidget {
-  const LobbyScreen({Key? key}) : super(key: key);
+  final String? initialJoinCode;
+
+  const LobbyScreen({
+    Key? key,
+    this.initialJoinCode,
+  }) : super(key: key);
 
   @override
   State<LobbyScreen> createState() => _LobbyScreenState();
@@ -18,6 +23,18 @@ class LobbyScreen extends StatefulWidget {
 class _LobbyScreenState extends State<LobbyScreen> {
   final TextEditingController _joinCodeController = TextEditingController();
   bool _isCreating = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.initialJoinCode != null) {
+      _joinCodeController.text = widget.initialJoinCode!;
+      // Auto-join after build
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _joinGame(context, widget.initialJoinCode!);
+      });
+    }
+  }
 
   @override
   void dispose() {

@@ -7,8 +7,38 @@ import 'package:wordle_clone/main.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// Screen for selecting game mode (Single Player or Multiplayer)
-class GameModeScreen extends StatelessWidget {
+class GameModeScreen extends StatefulWidget {
   const GameModeScreen({Key? key}) : super(key: key);
+
+  @override
+  State<GameModeScreen> createState() => _GameModeScreenState();
+}
+
+class _GameModeScreenState extends State<GameModeScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // Check for deep link code after build
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _checkDeepLink();
+    });
+  }
+
+  void _checkDeepLink() {
+    // Get the current URL
+    final uri = Uri.base;
+    final code = uri.queryParameters['code'];
+
+    if (code != null && code.isNotEmpty) {
+      // Navigate to Lobby and try to join
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => LobbyScreen(initialJoinCode: code),
+        ),
+      );
+    }
+  }
 
   Future<void> _launchURL() async {
     final Uri url = Uri.parse('https://www.fourandahalfgiraffes.ca/');

@@ -118,142 +118,142 @@ class WordleHome extends StatelessWidget {
               focusNode: focusNode,
               autofocus: true,
               onKeyEvent: context.read<GuessProvider>().handleKeyEvent,
-              child: SingleChildScrollView(
-                child: Column(
-                  children: <Widget>[
-                    const WordleGuessRow(
-                      guessAttempt: 0,
-                    ),
-                    const WordleGuessRow(
-                      guessAttempt: 1,
-                    ),
-                    const WordleGuessRow(
-                      guessAttempt: 2,
-                    ),
-                    const WordleGuessRow(
-                      guessAttempt: 3,
-                    ),
-                    const WordleGuessRow(
-                      guessAttempt: 4,
-                    ),
-                    const WordleGuessRow(
-                      guessAttempt: 5,
-                    ),
-                    if (kDebugMode)
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceAround,
-                        children: [
-                          Text(
-                              'Guess: ${context.read<GuessProvider>().currentGuess + 1}/${GuessProvider.maxGuesses}\n${context.read<GuessProvider>().currentWordGuess}'),
-                          Text(context.read<GuessProvider>().currentWord),
-                          Text(
-                              'Letter Index: ${context.read<GuessProvider>().currentGuessIndex + 1}/5'),
+              child: Column(
+                children: [
+                  // Scrollable Game Board
+                  Expanded(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        children: <Widget>[
+                          const SizedBox(height: 20),
+                          const WordleGuessRow(guessAttempt: 0),
+                          const WordleGuessRow(guessAttempt: 1),
+                          const WordleGuessRow(guessAttempt: 2),
+                          const WordleGuessRow(guessAttempt: 3),
+                          const WordleGuessRow(guessAttempt: 4),
+                          const WordleGuessRow(guessAttempt: 5),
+                          if (kDebugMode)
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceAround,
+                              children: [
+                                Text(
+                                    'Guess: ${context.read<GuessProvider>().currentGuess + 1}/${GuessProvider.maxGuesses}\n${context.read<GuessProvider>().currentWordGuess}'),
+                                Text(context.read<GuessProvider>().currentWord),
+                                Text(
+                                    'Letter Index: ${context.read<GuessProvider>().currentGuessIndex + 1}/5'),
+                              ],
+                            ),
+                          const SizedBox(height: 16),
+                          // End Game Button
+                          ElevatedButton.icon(
+                            onPressed: () {
+                              final provider = context.read<GuessProvider>();
+                              showDialog(
+                                context: context,
+                                builder: (context) => AlertDialog(
+                                  title: const Text('End Game'),
+                                  content: Text(
+                                    'The word was: ${provider.currentWord}\n\nYou made ${provider.currentGuess} guesses.',
+                                  ),
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () {
+                                        Navigator.of(context).pop();
+                                        Navigator.of(context)
+                                            .pop(); // Return to menu
+                                      },
+                                      child: const Text('Return to Menu'),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                            icon: const Icon(Icons.exit_to_app),
+                            label: const Text('End Game'),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.red,
+                              foregroundColor: Colors.white,
+                            ),
+                          ),
+                          const SizedBox(height: 16),
                         ],
                       ),
+                    ),
+                  ),
 
-                    const SizedBox(height: 16),
-
-                    // End Game Button
-                    ElevatedButton.icon(
-                      onPressed: () {
-                        final provider = context.read<GuessProvider>();
-                        showDialog(
-                          context: context,
-                          builder: (context) => AlertDialog(
-                            title: const Text('End Game'),
-                            content: Text(
-                              'The word was: ${provider.currentWord}\n\nYou made ${provider.currentGuess} guesses.',
-                            ),
-                            actions: [
-                              TextButton(
-                                onPressed: () {
-                                  Navigator.of(context).pop();
-                                  Navigator.of(context).pop(); // Return to menu
-                                },
-                                child: const Text('Return to Menu'),
+                  // Fixed Bottom Section (Keyboard & Branding)
+                  Container(
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).scaffoldBackgroundColor,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.1),
+                          blurRadius: 4,
+                          offset: const Offset(0, -2),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const SizedBox(height: 8),
+                        VirtualKeyboard(
+                          onKeyTap: (letter) {
+                            context.read<GuessProvider>().addLetter(letter);
+                          },
+                          onEnter: () {
+                            context.read<GuessProvider>().submitGuess();
+                          },
+                          onBackspace: () {
+                            context.read<GuessProvider>().removeLetter();
+                          },
+                          letterStates: _getLetterStates(context),
+                        ),
+                        const SizedBox(height: 16),
+                        const Divider(height: 1),
+                        const SizedBox(height: 8),
+                        InkWell(
+                          onTap: () async {
+                            final Uri url = Uri.parse(
+                                'https://www.fourandahalfgiraffes.ca/');
+                            if (!await launchUrl(url,
+                                mode: LaunchMode.externalApplication)) {
+                              // Handle error silently
+                            }
+                          },
+                          child: Column(
+                            children: [
+                              Image.asset(
+                                'assets/images/four_and_half_giraffes_logo.png',
+                                height: 24,
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                'Built with ❤️ by Four and A Half Giraffes',
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  color: Colors.grey[600],
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                'www.fourandahalfgiraffes.ca',
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  color: Colors.blue[700],
+                                  decoration: TextDecoration.underline,
+                                ),
+                                textAlign: TextAlign.center,
                               ),
                             ],
                           ),
-                        );
-                      },
-                      icon: const Icon(Icons.exit_to_app),
-                      label: const Text('End Game'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.red,
-                        foregroundColor: Colors.white,
-                      ),
+                        ),
+                        const SizedBox(height: 8), // Bottom padding
+                      ],
                     ),
-
-                    const SizedBox(height: 16),
-
-                    // Virtual Keyboard
-                    VirtualKeyboard(
-                      onKeyTap: (letter) {
-                        context.read<GuessProvider>().addLetter(letter);
-                      },
-                      onEnter: () {
-                        context.read<GuessProvider>().submitGuess();
-                      },
-                      onBackspace: () {
-                        context.read<GuessProvider>().removeLetter();
-                      },
-                      letterStates: _getLetterStates(context),
-                    ),
-
-                    const SizedBox(height: 24),
-
-                    // Branding
-                    const Divider(),
-                    const SizedBox(height: 16),
-                    InkWell(
-                      onTap: () async {
-                        final Uri url =
-                            Uri.parse('https://www.fourandahalfgiraffes.ca/');
-                        if (!await launchUrl(url,
-                            mode: LaunchMode.externalApplication)) {
-                          // Handle error silently
-                        }
-                      },
-                      child: Column(
-                        children: [
-                          Image.asset(
-                            'assets/images/four_and_half_giraffes_logo.png',
-                            height: 32,
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'Another small project built with ❤️ by',
-                            style: TextStyle(
-                              fontSize: 10,
-                              color: Colors.grey[600],
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                          Text(
-                            'James Perih @ Four and A Half Giraffes, Ltd.',
-                            style: TextStyle(
-                              fontSize: 10,
-                              color: Colors.grey[600],
-                              fontWeight: FontWeight.w500,
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            'www.fourandahalfgiraffes.ca',
-                            style: TextStyle(
-                              fontSize: 10,
-                              color: Colors.blue[700],
-                              decoration: TextDecoration.underline,
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
     );
