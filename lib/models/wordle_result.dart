@@ -29,34 +29,40 @@ class WordleResult {
       throw ('Incorrect length.');
     }
 
-    var wordleResult = <WordlePositionResult>[
-      WordlePositionResult.absent,
-      WordlePositionResult.absent,
-      WordlePositionResult.absent,
-      WordlePositionResult.absent,
-      WordlePositionResult.absent,
-    ];
+    List<WordlePositionResult> wordleResult =
+        List.filled(5, WordlePositionResult.absent);
 
-    // Check for exact matches
-    for (int x = 0; x < guess.length; x++) {
-      String evaluatedLetter = String.fromCharCode(guess.codeUnitAt(x));
-      String matchingWordLetter = String.fromCharCode(word.codeUnitAt(x));
+    // Normalize to lowercase for comparison
+    final targetWord = word.toLowerCase();
+    final guessWord = guess.toLowerCase();
 
-      if (evaluatedLetter.toLowerCase() == matchingWordLetter.toLowerCase()) {
-        wordleResult[x] = WordlePositionResult.correct;
+    // Track available letters in the target word to handle duplicates correctly
+    Map<String, int> letterCounts = {};
+    for (int i = 0; i < targetWord.length; i++) {
+      String letter = targetWord[i];
+      letterCounts[letter] = (letterCounts[letter] ?? 0) + 1;
+    }
+
+    // First pass: Check for exact matches (Green)
+    for (int i = 0; i < 5; i++) {
+      if (guessWord[i] == targetWord[i]) {
+        wordleResult[i] = WordlePositionResult.correct;
+        letterCounts[guessWord[i]] = letterCounts[guessWord[i]]! - 1;
       }
     }
 
-    // Check for presence
-    for (int x = 0; x < guess.length; x++) {
-      if (wordleResult[x] == WordlePositionResult.correct) {
+    // Second pass: Check for presence (Yellow)
+    for (int i = 0; i < 5; i++) {
+      if (wordleResult[i] == WordlePositionResult.correct) {
         continue;
       }
 
-      String evaluatedLetter = String.fromCharCode(guess.codeUnitAt(x));
-
-      if (word.contains(evaluatedLetter)) {
-        wordleResult[x] = WordlePositionResult.present;
+      String letter = guessWord[i];
+      if (letterCounts.containsKey(letter) && letterCounts[letter]! > 0) {
+        wordleResult[i] = WordlePositionResult.present;
+        letterCounts[letter] = letterCounts[letter]! - 1;
+      } else {
+        wordleResult[i] = WordlePositionResult.absent;
       }
     }
 

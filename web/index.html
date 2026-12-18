@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html>
+
 <head>
   <!--
     If you are serving your web app in a path other than the root, change the
@@ -27,11 +28,31 @@
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
   <!-- Favicon -->
-  <link rel="icon" type="image/png" href="favicon.png"/>
+  <link rel="icon" type="image/png" href="favicon.png" />
 
-  <title>wordle_clone</title>
+  <title>Wordle Clone - Multiplayer Word Game</title>
   <link rel="manifest" href="manifest.json">
+
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://wordle-clone-demo.web.app/">
+  <meta property="og:title" content="Wordle Clone - Multiplayer Word Game">
+  <meta property="og:description" content="Play Wordle with friends! Real-time multiplayer word guessing game.">
+  <meta property="og:image" content="icons/Icon-192.png">
+
+  <!-- Twitter -->
+  <meta property="twitter:card" content="summary_large_image">
+  <meta property="twitter:url" content="https://wordle-clone-demo.web.app/">
+  <meta property="twitter:title" content="Wordle Clone - Multiplayer Word Game">
+  <meta property="twitter:description" content="Play Wordle with friends! Real-time multiplayer word guessing game.">
+  <meta property="twitter:image" content="icons/Icon-192.png">
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore-compat.js"></script>
 </head>
+
 <body>
   <!-- This script installs service_worker.js to provide PWA functionality to
        application. For more information, see:
@@ -101,4 +122,5 @@
     }
   </script>
 </body>
+
 </html>

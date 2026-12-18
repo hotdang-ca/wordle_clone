@@ -115,34 +115,10 @@ class GuessProvider with ChangeNotifier {
 
     final logicalKey = keyEvent.logicalKey;
 
-    // listen to 'ENTER' key
+    // Listen to 'ENTER' key
     if ([LogicalKeyboardKey.enter, LogicalKeyboardKey.numpadEnter]
         .contains(logicalKey)) {
-      // enter was pressed! Do the guess!
-      if (currentWord.length > currentGuessIndex) {
-        return;
-      }
-
-      if (![...uncommonWordList, ...wordList].contains(_currentWordGuess)) {
-        _errorMessage = 'That\'s not a real word :p\nTry again.';
-        notifyListeners();
-
-        return;
-      }
-
-      _previousWordGuesses.add(_currentWordGuess);
-
-      // Get a wordle result
-      var guessResult = wordleResult.guessResult(_currentWordGuess);
-      _previousResults.add(guessResult);
-
-      isWinner = WordleResult.isWinner(guessResult);
-
-      _currentGuess++;
-      currentGuessIndex = 0;
-      _currentWordGuess = '';
-
-      notifyListeners();
+      submitGuess();
       return;
     }
 
@@ -158,13 +134,7 @@ class GuessProvider with ChangeNotifier {
     // Listen to backspace key -- remove last charater
     if ([LogicalKeyboardKey.backspace, LogicalKeyboardKey.delete]
         .contains(logicalKey)) {
-      if (currentGuessIndex == 0) return;
-
-      _currentWordGuess =
-          _currentWordGuess.substring(0, _currentWordGuess.length - 1);
-      currentGuessIndex--;
-
-      notifyListeners();
+      removeLetter();
       return;
     }
 
@@ -174,14 +144,63 @@ class GuessProvider with ChangeNotifier {
       return;
     }
 
+    addLetter(keyEvent.character!);
+  }
+
+  void addLetter(String letter) {
     if (currentGuessIndex >= currentWord.length) {
       return;
     }
 
-    _currentWordGuess =
-        '$_currentWordGuess${keyEvent.character!.toLowerCase()}';
+    // Only allow letters
+    if (!RegExp(r'[a-zA-Z]').hasMatch(letter)) {
+      return;
+    }
+
+    _currentWordGuess = '$_currentWordGuess${letter.toLowerCase()}';
     currentGuessIndex++;
 
     notifyListeners();
   }
+
+  void removeLetter() {
+    if (currentGuessIndex == 0) return;
+
+    _currentWordGuess =
+        _currentWordGuess.substring(0, _currentWordGuess.length - 1);
+    currentGuessIndex--;
+
+    notifyListeners();
+  }
+
+  void submitGuess() {
+    // enter was pressed! Do the guess!
+    if (currentWord.length > currentGuessIndex) {
+      return;
+    }
+
+    if (![...uncommonWordList, ...wordList].contains(_currentWordGuess)) {
+      _errorMessage = 'That\'s not a real word :p\nTry again.';
+      notifyListeners();
+
+      return;
+    }
+
+    _previousWordGuesses.add(_currentWordGuess);
+
+    // Get a wordle result
+    var guessResult = wordleResult.guessResult(_currentWordGuess);
+    _previousResults.add(guessResult);
+
+    isWinner = WordleResult.isWinner(guessResult);
+
+    _currentGuess++;
+    currentGuessIndex = 0;
+    _currentWordGuess = '';
+
+    notifyListeners();
+  }
+
+  List<String> get guesses => _previousWordGuesses;
+  List<List<WordlePositionResult>> get guessResults => _previousResults;
 }
